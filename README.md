@@ -1,6 +1,6 @@
-# [PROJECT NAME]
+# [Cohort Connection]
 
-[One sentence: what this project does and who it's for.]
+This application serves as a new way for multiple cohorts at the Marcy Labs School to connect with each other and collaborate inside/outside of Marcy Labs.
 
 > **DELETE THIS BOX: How to use this template**
 >
@@ -195,47 +195,7 @@ pytest
 > - **Tests:** which module each test covers, one edge case, and a test that caught a real bug.
 > - **One AI-written function**, explained line by line in your own words.
 
-### DA Fellow
 
-```
-[YOUR-REPO-NAME]/
-├── README.md
-├── LICENSE
-├── requirements.txt       # pandas, matplotlib, jupyter, pytest...
-├── .gitignore
-├── pytest.ini
-├── ai/                    # workflow.md, model-comparison.md, validation.md, images/
-├── data/
-│   ├── README.md          # Source, date pulled, data dictionary, cleaning steps
-│   ├── raw/               # Original files, never edited by hand
-│   └── processed/         # Cleaned files, created by your code
-├── analysis/
-│   ├── 01_clean.ipynb     # [or 01_clean.py]
-│   ├── 02_explore.ipynb
-│   ├── 03_findings.ipynb
-│   └── charts/            # Final charts used in Takeaways
-└── tests/
-    └── test_data.py       # Checks on your data and results
-```
-
-> **DELETE THIS BOX: Folders and interview tips for DA Fellows**
->
-> **Folders**
-> - Work in **notebooks (`.ipynb`) or scripts (`.py`)** in `analysis/`, numbered in the order they run. You don't need a `src/` folder; delete it unless you move reusable cleaning or calculation functions there so your notebooks and tests can import them.
-> - `data/raw/` holds the original files untouched; `data/processed/` holds what your code produces, so anyone can recreate it. Fill in `data/README.md` with the source and a data dictionary.
-> - SQL work? Add a `sql/` folder with one `.sql` file per query, numbered like your notebooks.
-> - Restart and run every notebook top to bottom before you commit, so outputs match the code.
->
-> **Be ready to explain in an interview**
-> - **The stakeholder and the decision:** who uses your findings and what they'll do differently.
-> - **The data:** where it came from, how many rows, what one row represents (the grain), and what was messy.
-> - **Cleaning choices:** what you removed, filled or changed, and why, including what you did with missing values and duplicates.
-> - **How you checked the numbers:** row counts before and after cleaning, a total matched to the source, one calculation checked by hand, and the tests in `tests/`.
-> - **Charts:** why that chart type, and what someone should notice first.
-> - **Confidence and limits:** what the data can't tell you, and correlation vs. causation where it matters.
-> - **One AI-written query or function**, explained step by step in your own words.
-
----
 
 ## Author
 
