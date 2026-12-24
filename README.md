@@ -35,13 +35,13 @@ This application serves as a new way for multiple cohorts at the Marcy Labs Scho
 
 > **DELETE THIS BOX:** Lead with people, not tools. In 3–5 sentences: who has the problem, what it costs them (time, money, missed help, outages, errors), and how you know. If you talked to real users or a stakeholder, say who (role, not name) and what they told you. Building a product? Name the **end user**: the people who use it directly or are affected by it. Doing an analysis? Name the **stakeholder** and the decision your analysis supports.
 
-**Who it's for:** [The stakeholder or end user, e.g., "fellows in the newest cohort who need help with setup"]
+**Who it's for:** Fellows in The Marcy Lab School’s Software Engineering and Data Analytics fellowships
 
-**The problem:** [What's hard or broken for them today, in plain words]
+**The problem:** Within each cohort, students already form strong relationships and help each other regularly. Across cohorts, those connections are much weaker. Students miss chances to get help from people with different experience levels, different tracks, or simply different perspectives, and they have fewer ways to build friendships outside their immediate group.
 
-**Why it matters:** [The cost of the problem: time, money, risk, missed opportunities]
+**Why it matters:** When cross-cohort help and relationships don’t form, students spend more time stuck on problems they could have solved faster with the right peer and the school loses some of its the community strength that makes the fellowships work.
 
-**What I learned from users or stakeholders:** [Who you talked to (roles), what they said, and what you changed because of it. If you didn't talk to anyone, write the two questions you would ask them.]
+**What I learned from users or stakeholders:** I spoke with several fellows about what actually makes cross-cohort connection hard. Javon pointed out that conflicting schedules make it difficult to talk or collaborate during school hours, so any solution needs to work around existing schedules rather than add more required meeting time. Sajed said a scheduled collaboration time (during or after school) plus the ability to form study groups would make cross-cohort work more convenient. Juan emphasized that most students are focused on finishing assignments and already have other life responsibilities, so the tool must be optional, low-friction, and respectful of limited free time. I also noted that many students want to ask for help but don’t know who feels comfortable with a given topic, and that people want ways to connect personally, not only on Marcy-related work. These conversations shaped the priorities: make everything optional, support both academic help and lighter personal connection, and design around real schedules instead of assuming extra free time.
 
 ---
 
