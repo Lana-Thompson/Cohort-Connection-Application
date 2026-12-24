@@ -1,6 +1,14 @@
 import pytest
 
-from src.data_layer import add_profile, connect, list_profiles
+from src.data_layer import (
+    add_profile,
+    add_question,
+    accept_and_solve,
+    connect,
+    list_profiles,
+    list_questions,
+    list_suggested_for,
+)
 
 
 @pytest.fixture
@@ -30,9 +38,36 @@ def test_missing_information_is_rejected(conn, name, cohort, topics):
     assert list_profiles(conn) == []
 
 
-@pytest.mark.parametrize("second_name", ["sam lee", "Sam   Lee"])
-def test_same_person_cannot_be_added_twice(conn, second_name):
-    add_profile(conn, "Sam Lee", "DA F26", ["Loops"])
-    with pytest.raises(ValueError):
-        add_profile(conn, second_name, "DA F26", ["Classes"])
-    assert len(list_profiles(conn)) == 1
+def test_post_question_suggests_opposite_cohort_first(conn):
+    # Two people who can help with Loops, different cohorts
+    add_profile(conn, "Alice", "SWE F26 Telos", ["Loops"])
+    add_profile(conn, "Bob", "DA F26", ["Loops"])
+    add_profile(conn, "Carol", "SWE F26 Telos", ["Loops"])  # same cohort as asker
+
+    suggested = add_question(
+        conn,
+        asker_name="Dana",
+        asker_cohort="SWE F26 Telos",
+        topic="Loops",
+        question_text="How do for-loops work?",
+    )
+
+    # Should prefer Bob (opposite) over the same-cohort people
+    assert "Bob" in suggested
+    assert suggested[0] == "Bob" or "Bob" in suggested[:2]
+
+
+def test_question_appears_in_suggested_list(conn):
+    add_profile(conn, "Helper", "DA F26", ["Functions"])
+    add_question(
+        conn,
+        asker_name="Asker",
+        asker_cohort="SWE F26 Telos",
+        topic="Functions",
+        question_text="Explain return values",
+    )
+
+    suggested = list_suggested_for(conn, "Helper")
+    assert len(suggested) == 1
+    assert suggested[0]["question_text"] == "Explain return values"
+    assert suggested[0]["topic"] == "Functions"

@@ -13,7 +13,7 @@ pytest
 # fastapi
 # uvicorn
 # requests
-# streamlit
+streamlit
 
 # AI APIs: uncomment if your code calls a model directly
 # anthropic

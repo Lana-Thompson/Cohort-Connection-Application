@@ -27,8 +27,10 @@
 
 | Test (file::name) | Who wrote it | In my words: what it checks and why | Did it ever fail? |
 |---|---|---|---|
-| [e.g., `tests/test_app.py::test_empty_input`] | [Me / AI draft, I edited / AI] | [e.g., A blank form returns an error message instead of crashing, because users will submit blanks] | [e.g., Yes, before I added the check] |
-| [e.g., `tests/test_data.py::test_no_duplicate_ids`] | [...] | [e.g., Each fellow appears once after cleaning, so totals don't double-count people] | [...] |
+| `tests/test_data_layer.py::test_saved_profile_can_be_read_back` | Me | This test checks that the add_profile() and list_profile() functions work correctly and that the information in each profile created is saved appropriately | Yes, the test was failing before I added the topics as a list of topics instead of two individual strings |
+| `tests/test_data_layer.py::test_missing_information_is_rejected` | Ai drafted, I edited | This test checks that if theres any missing information in the profile creation that the add profile function raises a value error and the profiles aren't added to the list of profiles. PRofile with missing information would raise errors in other parts of the program | The test was failing before I checked for the value error |
+| `tests/test_data_layer.py::test_post_question_suggests_opposite_cohort_first` | Ai drafted, I edited | This test checks that a question is suggested to fellows in the opposite cohort before suggesting to the same cohort. This feature is intended to help promote cross cohort collaboration | The test was created correctly from the start and never failed. |
+| `tests/test_data_layer.py::test_question_appears_in_suggested_list` | Ai drafted, I edited | This test checks that questions show up as suggestions for fellows that selected the corresponding topic in the profile. | The test was created correctly from the start and never failed. |
 
 **How to run them:** `pytest` from the repo root.
 
