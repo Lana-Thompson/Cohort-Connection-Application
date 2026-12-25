@@ -1,14 +1,19 @@
 import pytest
 
 from src.data_layer import (
-    add_profile,
     add_question,
     accept_and_solve,
     connect,
     list_profiles,
     list_questions,
     list_suggested_for,
+    register_user,
 )
+
+
+def add_profile(conn, name, cohort, topics):
+    """Register a test account (the username is the name)."""
+    register_user(conn, name, "test-password", name.strip(), cohort, topics)
 
 
 @pytest.fixture

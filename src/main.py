@@ -14,6 +14,7 @@ from data_layer import (
     login_user,
     register_user,
 )
+from study_groups import show_study_groups
 
 COHORTS = ["SWE F26 Telos", "SWE F26 Allagi", "DA F26"]
 TOPICS = [
@@ -96,7 +97,7 @@ user = st.session_state.user
 
 page = st.sidebar.radio(
     "Go to",
-    ["Fellows List", "Help Board"],
+    ["Fellows List", "Help Board", "Study Groups"],
     index=0,
 )
 
@@ -171,5 +172,8 @@ elif page == "Help Board":
         elif q["suggested_to"]:
             st.caption(f"Suggested to: {', '.join(q['suggested_to'])}")
         st.divider()
+
+elif page == "Study Groups":
+    show_study_groups(conn, user, TOPICS)
 
 conn.close()

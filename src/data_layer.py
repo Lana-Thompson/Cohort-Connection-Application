@@ -3,6 +3,7 @@
 import hashlib
 import secrets
 import sqlite3
+from datetime import datetime
 
 DB_PATH = "cohort.db"
 
@@ -33,6 +34,21 @@ def connect(path=DB_PATH):
             suggested_to TEXT,
             accepted_by TEXT,
             response TEXT
+        )
+    """)
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS study_groups (
+            id INTEGER PRIMARY KEY,
+            topic TEXT NOT NULL,
+            starts_at TEXT NOT NULL,
+            location TEXT NOT NULL
+        )
+    """)
+    conn.execute("""
+        CREATE TABLE IF NOT EXISTS group_members (
+            group_id INTEGER NOT NULL,
+            user_id INTEGER NOT NULL,
+            UNIQUE (group_id, user_id)
         )
     """)
     return conn
@@ -221,3 +237,56 @@ def accept_and_solve(conn, question_id, responder_name, response):
                WHERE id = ? AND status = 'open'""",
             (responder_name.strip(), response.strip(), question_id),
         )
+
+
+def add_study_group(conn, user_id, topic, day, time, location, now=None):
+    """Save a study group and add the person who made it as a member."""
+    location = location.strip()
+    if not (user_id and topic and day and time and location):
+        raise ValueError("Fill in every field.")
+    starts_at = datetime.combine(day, time)
+    if starts_at <= (now or datetime.now()):
+        raise ValueError("Pick a date and time in the future.")
+    with conn:
+        cursor = conn.execute(
+            "INSERT INTO study_groups (topic, starts_at, location) VALUES (?, ?, ?)",
+            (topic, starts_at.isoformat(), location),
+        )
+        join_group(conn, cursor.lastrowid, user_id)
+
+
+def join_group(conn, group_id, user_id):
+    """Add a fellow to a group. Joining twice changes nothing."""
+    with conn:
+        conn.execute(
+            "INSERT OR IGNORE INTO group_members (group_id, user_id) VALUES (?, ?)",
+            (group_id, user_id),
+        )
+
+
+def list_study_groups(conn, now=None):
+    """Return upcoming groups, soonest first, with who has joined."""
+    rows = conn.execute(
+        "SELECT id, topic, starts_at, location FROM study_groups "
+        "WHERE starts_at > ? ORDER BY starts_at",
+        ((now or datetime.now()).isoformat(),),
+    ).fetchall()
+    groups = []
+    for group_id, topic, starts_at, location in rows:
+        members = conn.execute(
+            "SELECT users.id, name, cohort FROM group_members "
+            "JOIN users ON users.id = group_members.user_id "
+            "WHERE group_id = ? ORDER BY name",
+            (group_id,),
+        ).fetchall()
+        groups.append(
+            {
+                "id": group_id,
+                "topic": topic,
+                "starts_at": datetime.fromisoformat(starts_at),
+                "location": location,
+                "member_ids": [m[0] for m in members],
+                "members": [f"{m[1]} ({m[2]})" for m in members],
+            }
+        )
+    return groups
