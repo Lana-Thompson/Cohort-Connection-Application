@@ -128,9 +128,7 @@ elif page == "Help Board":
 
     if q_submitted:
         try:
-            suggested = add_question(
-                conn, user["name"], user["cohort"], q_topic, q_text
-            )
+            suggested = add_question(conn, user["id"], q_topic, q_text)
             if suggested:
                 st.success(f"Question posted. Suggested to: {', '.join(suggested)}")
             else:
@@ -140,7 +138,7 @@ elif page == "Help Board":
 
     # Questions suggested to the logged-in user
     st.subheader(f"Questions suggested to {user['name']}")
-    suggested_qs = list_suggested_for(conn, user["name"])
+    suggested_qs = list_suggested_for(conn, user["id"])
     if not suggested_qs:
         st.write("None right now.")
     for q in suggested_qs:

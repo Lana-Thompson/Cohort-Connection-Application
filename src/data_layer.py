@@ -129,47 +129,43 @@ def list_profiles(conn):
     ]
 
 
-def _get_opposite_cohort_people(conn, topic, asker_cohort, limit=3):
-    """Find people who can help with the topic, preferring opposite cohorts."""
-    rows = conn.execute("SELECT name, cohort, topics FROM users").fetchall()
-
-    opposite = []
-    same = []
-    for name, cohort, topics_str in rows:
-        if topic in topics_str.split(","):
-            if cohort != asker_cohort:
-                opposite.append(name)
-            else:
-                same.append(name)
-
-    suggested = opposite[:limit]
-    if len(suggested) < limit:
-        suggested.extend(same[: limit - len(suggested)])
-    return suggested[:limit]
+def _find_helpers(conn, topic, asker_id, asker_cohort, limit=3):
+    """IDs of others who list the topic, other cohorts first."""
+    rows = conn.execute(
+        "SELECT id, cohort, topics FROM users WHERE id != ?", (asker_id,)
+    ).fetchall()
+    helpers = [r for r in rows if topic in r[2].split(",")]
+    helpers.sort(key=lambda r: r[1] == asker_cohort)  # other cohorts sort first
+    return [r[0] for r in helpers[:limit]]
 
 
-def add_question(conn, asker_name, asker_cohort, topic, question_text):
-    """Post a question and automatically suggest 2–3 helpers."""
-    if not asker_name or not asker_cohort or not topic or not question_text.strip():
-        raise ValueError("Fill in your name, cohort, topic, and question.")
+def _names(conn, ids):
+    """Turn a saved string like "2,5" into display names."""
+    return [
+        conn.execute("SELECT name FROM users WHERE id = ?", (i,)).fetchone()[0]
+        for i in ids.split(",")
+        if i
+    ]
 
-    suggested = _get_opposite_cohort_people(conn, topic, asker_cohort, limit=3)
-    suggested_str = ",".join(suggested) if suggested else ""
 
+def add_question(conn, asker_id, topic, question_text):
+    """Post a question and suggest up to 3 helpers. Returns their names."""
+    asker = conn.execute(
+        "SELECT name, cohort FROM users WHERE id = ?", (asker_id,)
+    ).fetchone()
+    if not asker or not topic or not question_text.strip():
+        raise ValueError("Choose a topic and write your question.")
+    name, cohort = asker
+    helpers = _find_helpers(conn, topic, asker_id, cohort)
+    suggested = ",".join(str(i) for i in helpers)
     with conn:
         conn.execute(
             """INSERT INTO questions
                (asker_name, asker_cohort, topic, question_text, status, suggested_to)
                VALUES (?, ?, ?, ?, 'open', ?)""",
-            (
-                asker_name.strip(),
-                asker_cohort,
-                topic,
-                question_text.strip(),
-                suggested_str,
-            ),
+            (name, cohort, topic, question_text.strip(), suggested),
         )
-    return suggested
+    return _names(conn, suggested)
 
 
 def list_questions(conn, status=None):
@@ -195,7 +191,7 @@ def list_questions(conn, status=None):
             "topic": r[3],
             "question_text": r[4],
             "status": r[5],
-            "suggested_to": r[6].split(",") if r[6] else [],
+            "suggested_to": _names(conn, r[6] or ""),
             "accepted_by": r[7],
             "response": r[8],
         }
@@ -203,27 +199,23 @@ def list_questions(conn, status=None):
     ]
 
 
-def list_suggested_for(conn, name):
-    """Questions that were suggested to this person and are still open."""
+def list_suggested_for(conn, user_id):
+    """Open questions that were suggested to this account."""
     rows = conn.execute(
         "SELECT id, asker_name, asker_cohort, topic, question_text, suggested_to "
-        "FROM questions WHERE status = 'open' AND suggested_to LIKE ?",
-        (f"%{name}%",),
+        "FROM questions WHERE status = 'open'"
     )
-    results = []
-    for r in rows:
-        suggested = r[5].split(",") if r[5] else []
-        if name in suggested:
-            results.append(
-                {
-                    "id": r[0],
-                    "asker_name": r[1],
-                    "asker_cohort": r[2],
-                    "topic": r[3],
-                    "question_text": r[4],
-                }
-            )
-    return results
+    return [
+        {
+            "id": r[0],
+            "asker_name": r[1],
+            "asker_cohort": r[2],
+            "topic": r[3],
+            "question_text": r[4],
+        }
+        for r in rows
+        if str(user_id) in (r[5] or "").split(",")
+    ]
 
 
 def accept_and_solve(conn, question_id, responder_name, response):

@@ -7,6 +7,7 @@ from src.data_layer import (
     list_profiles,
     list_questions,
     list_suggested_for,
+    login_user,
     register_user,
 )
 
@@ -43,36 +44,22 @@ def test_missing_information_is_rejected(conn, name, cohort, topics):
     assert list_profiles(conn) == []
 
 
-def test_post_question_suggests_opposite_cohort_first(conn):
-    # Two people who can help with Loops, different cohorts
-    add_profile(conn, "Alice", "SWE F26 Telos", ["Loops"])
+def user_id(conn, username):
+    return login_user(conn, username, "test-password")["id"]
+
+
+def test_helpers_from_other_cohorts_come_first_and_never_the_asker(conn):
+    add_profile(conn, "Dana", "SWE F26 Telos", ["Loops"])  # the asker
+    add_profile(conn, "Carol", "SWE F26 Telos", ["Loops"])
     add_profile(conn, "Bob", "DA F26", ["Loops"])
-    add_profile(conn, "Carol", "SWE F26 Telos", ["Loops"])  # same cohort as asker
-
-    suggested = add_question(
-        conn,
-        asker_name="Dana",
-        asker_cohort="SWE F26 Telos",
-        topic="Loops",
-        question_text="How do for-loops work?",
-    )
-
-    # Should prefer Bob (opposite) over the same-cohort people
-    assert "Bob" in suggested
-    assert suggested[0] == "Bob" or "Bob" in suggested[:2]
+    suggested = add_question(conn, user_id(conn, "dana"), "Loops", "How?")
+    assert suggested == ["Bob", "Carol"]
 
 
-def test_question_appears_in_suggested_list(conn):
-    add_profile(conn, "Helper", "DA F26", ["Functions"])
-    add_question(
-        conn,
-        asker_name="Asker",
-        asker_cohort="SWE F26 Telos",
-        topic="Functions",
-        question_text="Explain return values",
-    )
-
-    suggested = list_suggested_for(conn, "Helper")
-    assert len(suggested) == 1
-    assert suggested[0]["question_text"] == "Explain return values"
-    assert suggested[0]["topic"] == "Functions"
+def test_same_display_name_does_not_share_questions(conn):
+    register_user(conn, "sam1", "test-password", "Sam", "DA F26", ["Functions"])
+    register_user(conn, "sam2", "test-password", "Sam", "DA F26", ["Loops"])
+    add_profile(conn, "Asker", "SWE F26 Telos", ["Loops"])
+    add_question(conn, user_id(conn, "asker"), "Functions", "Return values?")
+    assert len(list_suggested_for(conn, user_id(conn, "sam1"))) == 1
+    assert list_suggested_for(conn, user_id(conn, "sam2")) == []
