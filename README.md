@@ -47,30 +47,31 @@ This application serves as a new way for multiple cohorts at the Marcy Labs Scho
 
 ## Methodology
 
-> **DELETE THIS BOX:** How you built the product or ran the analysis, step by step. An interviewer should be able to follow your process without reading code. Include the decisions you made and the alternatives you didn't choose.
-
-**Approach:** [In 2–3 sentences, how the project works, from input to result]
+**Approach:** The Connective is a Python web app where fellows create a profile with the topics they can help with and their interests. They can ask questions on The Lifeline, which suggests up to three helpers (other cohorts first), set up study groups, and post on interest boards on The Spark Board.
 
 **Steps:**
-1. [e.g., Talked to 4 fellows from two cohorts and picked one problem]
-2. [e.g., Wrote a short spec, then asked AI for a plan before any code]
-3. [e.g., Built the smallest version: posting a question and matching it to someone]
-4. [e.g., Tested it, found what the AI got wrong, fixed it]
+1. Asked fellows what makes cross-cohort connection hard.
+2. Built profiles and the help board first, then study groups.
+3. Added personal connection through interest boards.
+4. Tested with pytest and by using the app, and fixed what broke.
 
 **Tools and data:**
-| Tool, library or data source | What I used it for |
+| Tool | What I used it for |
 |---|---|
-| [e.g., Python, FastAPI / pandas, Tableau] | [e.g., the API / cleaning and analysis] |
-| [e.g., Claude Sonnet] | [e.g., planning, first drafts of functions and tests] |
-| [Data source, if any] | [Where it came from and how big it is] |
+| Python and Streamlit | The app and its pages |
+| SQLite | Saving accounts, questions, groups and posts |
+| pytest | Automated tests |
+| Claude | drafting code and tests and reviewing code|
+| Grok| Planning the structure of the application, as well as features|
+| ChatGPT| Planning and reviewing the user experience|
 
 **Key decisions and trade-offs:**
 | Decision | What I chose | What I didn't choose, and why |
 |---|---|---|
-| [e.g., What to build first] | [e.g., Question matching] | [e.g., Chat and events: users asked for help most] |
-| [e.g., Storage] | [e.g., SQLite] | [e.g., Postgres: more setup than this size needs] |
-
----
+| Connecting personally | Interest boards | Live chat: too much to build in the time |
+| Interest matching | Removed it | Keeping a list of matches: it showed names but didn't get people talking and without live chat to support conversations it didn't seem necessary|
+| Study time | Optional groups | Required sessions: fellows have busy schedules which often don't align with each other, having the option to join a study group at their convenience seemed much more inclusive.|
+| Board access | Boards matching your interests | Every board for everyone: I wanted each board to feel like a smaller community of people with shared interests.|
 
 ## Takeaways
 
