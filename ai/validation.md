@@ -8,7 +8,7 @@
 | A help request board | Fellows could be suggested as the helper for their own question | I was testing the application and noticed this error | The asker is left out, using their account ID |
 | Question matching by display name | Two fellows with the same name would see each other's suggested questions | Claude flagged it while reviewing my code | Questions are matched by account ID |
 | Login code that replaced `add_profile()` | The old tests still used it, so they would not run | I was running the test and saw the error as some of the tests were failing| The tests now register accounts |
-| A change to open every board to every fellow | It was not what I meant and wouldnt promoted better cohort connections| I read the reply to my prompt and corrected it | Boards stay limited to fellows with that interest |
+| A change to open every board to every fellow | It was not what I meant and wouldn't have promoted better cohort connections| I read the reply to my prompt and corrected it | Boards stay limited to fellows with that interest |
  
 ## Deterministic tests
  
