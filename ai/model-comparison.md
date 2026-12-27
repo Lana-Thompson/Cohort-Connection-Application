@@ -1,27 +1,33 @@
 # AI Tool and Model Comparison
-
-> **DELETE THIS BOX:** Interviewers ask "Which AI tool did you use, and why that one?" Answer with what **you saw on this project**, not marketing claims.
->
-> - Compare **at least two** tools or models you actually tried on a real task from this project. For example: Claude Sonnet vs. Claude Opus, Claude vs. ChatGPT, ChatGPT vs. Gemini, Claude Code vs. Cursor.
-> - Give them the **same or similar task** so the comparison is fair.
-> - Only write what you observed. "It felt faster" is fine if you say how you noticed. Don't copy benchmark numbers you didn't check.
-> - Delete the example row and these boxes when you're done.
-
+ 
 ## What I compared
-
-**The task I gave each one:** [e.g., "Write a function that groups log errors by type and counts them, plus three tests."]
-
-| Tool / model | What I used it for | What worked | What didn't | Speed, cost or limits I noticed |
-|---|---|---|---|---|
-| *Example (delete): Claude Sonnet* | *Day-to-day building: functions, tests, small fixes* | *Followed my spec; kept changes small* | *Once added a library I didn't ask for* | *Fast enough to iterate; fine on the free or team plan* |
-| *Example (delete): Claude Opus* | *Planning the architecture; one hard bug* | *Caught an edge case in my plan I'd missed* | *Overkill for small edits* | *Slower; I used it only for planning* |
-| [Tool / model 1] | [...] | [...] | [...] | [...] |
-| [Tool / model 2] | [...] | [...] | [...] | [...] |
-
+ 
+**The task I gave both:** "We've made two features to help fellows connect academically, now we need 2 features to help them connect personally."
+ 
+The comparison isn't perfectly equal: each tool had a different chat history, and Claude could also read my repo.
+ 
+| Tool | What it suggested or did | What worked | What didn't |
+|---|---|---|---|
+| Grok (same task) | Interest matching on the Fellows List, and an "open to hang" flag with a short note | Small ideas that needed no new tables and stayed optional | Matching relied on free-text interests, so different wording would not match |
+| Claude (same task) | Interest matches using a fixed list, and a weekly icebreaker board | A fixed list matches reliably, and the board works around schedules | More to build; the first interest match design didn't feel interactive, so I removed it |
+ 
+## Other things I used them for
+ 
+- **Grok:** drafted accounts with usernames and passwords, and tests for profiles and the help board.
+- **Claude:** drafted features and tests, reviewed code and fixed bugs.
+- **ChatGPT:** brainstormed interests, app names and slogans. It took several rounds of feedback to find a name I liked.
+ 
+## Problems I saw
+ 
+- The login code Grok gave me let an asker be suggested as their own helper and matched people by display name. Claude flagged both in review.
+- Grok's tests used `add_profile`, which its login code had replaced, so the tests would not run.
+- Claude misread a request and thought I wanted every board open to every fellow. I corrected it.
+ 
 ## What I chose and why
-
-[2–4 sentences. e.g., "I used Sonnet for most of the build because it was quick and stuck to my spec. I switched to Opus when I needed a plan for the whole project or was stuck on a bug for more than 20 minutes. I'd keep that split on a bigger project."]
-
+ 
+I used Claude for most of the building because it could work from my repo and run tests on the code. Grok helped with planning and drafted the login feature, and ChatGPT was useful for brainstorming.
+ 
 ## When I'd choose differently
-
-[1–2 sentences. e.g., "If the project handled private client data, I'd use only tools my employer approves and never paste real records into a chat."]
+ 
+For real student accounts, I would get the password and privacy code reviewed by a person and never paste real user data into an AI chat.
+ 

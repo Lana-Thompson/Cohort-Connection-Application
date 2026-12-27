@@ -33,19 +33,17 @@
 ---
 
 ## Stakeholder & Business Problem
-
->
-
+ 
 **Who it's for:** Fellows in The Marcy Lab School’s Software Engineering and Data Analytics fellowships
-
+ 
 **The problem:** Within each cohort, students already form strong relationships and help each other regularly. Across cohorts, those connections are much weaker. Students miss chances to get help from people with different experience levels, different tracks, or simply different perspectives, and they have fewer ways to build friendships outside their immediate group.
-
-**Why it matters:** When cross-cohort help and relationships don’t form, students spend more time stuck on problems they could have solved faster with the right peer and the school loses some of its the community strength that makes the fellowships work.
-
+ 
+**Why it matters:** When cross-cohort help and relationships don’t form, students spend more time stuck on problems they could have solved faster with the right peer and the school loses some of the community strength that makes the fellowships work.
+ 
 **What I learned from users or stakeholders:** I spoke with several fellows about what actually makes cross-cohort connection hard. One fellow pointed out that conflicting schedules make it difficult to talk or collaborate during school hours, so any solution needs to work around existing schedules rather than add more required meeting time. A second fellow said a scheduled collaboration time (during or after school) plus the ability to form study groups would make cross-cohort work more convenient. A third fellow emphasized that most students are focused on finishing assignments and already have other life responsibilities, so the tool must be optional, low-friction, and respectful of limited free time. I also noted that many students want to ask for help but don’t know who feels comfortable with a given topic, and that people want ways to connect personally, not only on Marcy-related work. These conversations shaped the priorities: make everything optional, support both academic help and lighter personal connection, and design around real schedules instead of assuming extra free time.
-
+ 
 ---
-
+ 
 ## Methodology
  
 **Approach:** The Connective is a Python web app where fellows create a profile with the topics they can help with and their interests. They can ask questions on The Lifeline, which suggests up to three helpers (other cohorts first), set up study groups, and post on interest boards on The Spark Board. The Huddle adds a near-live chat room for each interest category.
@@ -53,8 +51,9 @@
 **Steps:**
 1. Asked fellows what makes cross-cohort connection hard.
 2. Built profiles and the help board first, then study groups.
-3. Added personal connection through interest boards and chat rooms in The Huddle.
-4. Tested with pytest and by using the app, and fixed what broke.
+3. Added personal connection through interest boards.
+4. Added chat rooms in The Huddle.
+5. Tested with pytest and by using the app, and fixed what broke.
  
 **Tools and data:**
 | Tool | What I used it for |
@@ -63,10 +62,8 @@
 | SQLite | Saving accounts, questions, groups and posts |
 | pytest | Automated tests |
 | Claude | Drafting code and tests, and reviewing code |
-| Grok| Planning the structure of the application, as well as features|
-| ChatGPT| Planning and reviewing the user experience|
-
----
+| Grok | Planning structure and features, and drafting logins and tests |
+| ChatGPT | Brainstorming interests, app names and slogans |
  
 **Key decisions and trade-offs:**
 | Decision | What I chose | What I didn't choose, and why |
@@ -76,7 +73,8 @@
 | Study time | Optional groups | Required sessions: fellows have busy schedules which often don't align with each other, having the option to join a study group at their convenience seemed much more inclusive.|
 | Board access | Boards matching your interests | Every board for everyone: I wanted each board to feel like a smaller community of people with shared interests.|
  
-
+---
+ 
 ## Takeaways
  
 - **What fellows can do now**
@@ -129,13 +127,13 @@ pytest                           # run the tests
  
 ## AI Use Throughout the Project
  
-**Tools and models:** Claude for code, tests and code review; Grok for planning structure and features; ChatGPT for planning and reviewing the user experience
+**Tools and models:** Claude for code, tests and code review; Grok for planning, logins and some tests; ChatGPT for brainstorming interests, names and slogans
  
-**How I worked with AI:** I used Grok and ChatGPT to plan. With Claude, I described each feature, ran the code it drafted, and asked for changes. Full workflow: [`ai/workflow.md`](ai/workflow.md).
+**How I worked with AI:** I used Grok to plan and draft the logins, and ChatGPT to brainstorm. With Claude, I described each feature, ran the code it drafted, and asked for changes. Full workflow: [`ai/workflow.md`](ai/workflow.md).
  
 **What AI got wrong, and how I caught it:** The help board could suggest the asker as their own helper. It now matches people by account ID, and a test covers it. More in [`ai/validation.md`](ai/validation.md).
  
-**What I decided myself:** the problem, which features to build or remove, the interest categories, and the app's name and slogan.
+**What I decided myself:** the problem, which features to build or remove, and which of the AI's suggested interests, name and slogan to use.
  
 ---
  
