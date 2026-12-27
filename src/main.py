@@ -1,4 +1,4 @@
-"""Cohort Connect – multi-page Streamlit app with accounts.
+"""The Connective – multi-page Streamlit app with accounts.
 Run with: streamlit run src/main.py
 """
 
@@ -42,7 +42,7 @@ TOPICS = [
     "System Design",
 ]
 
-st.set_page_config(page_title="Cohort Connect", page_icon="🤝")
+st.set_page_config(page_title="The Connective", page_icon="🤝")
 conn = connect()
 
 if "user" not in st.session_state:

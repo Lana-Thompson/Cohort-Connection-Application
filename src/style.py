@@ -17,7 +17,7 @@ CSS = """
 def show_banner():
     st.markdown(CSS, unsafe_allow_html=True)
     st.markdown(
-        '<div class="banner"><h1>🤝 Cohort Connect</h1>'
-        "<p>Learn together. Find your people.</p></div>",
+        '<div class="banner"><h1>🤝 The Connective</h1>'
+        "<p>Connecting beyond the familiar</p></div>",
         unsafe_allow_html=True,
     )
