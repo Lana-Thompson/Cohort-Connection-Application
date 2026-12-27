@@ -2,35 +2,7 @@
  
 *Connecting beyond the familiar.* A platform that helps Marcy Lab fellows across cohorts help each other and connect.
  
----
-> **DELETE THIS BOX: How to use this template**
->
-> This template is for any project you build with AI and will talk about in an interview (e6, TIAA and future partners). It works for **Software Engineering** and **Data Analytics** projects.
->
-> **Two rules for the whole repo:**
-> - Every **grey box** like this one is an instruction for you. Read it, follow it, then **delete it**.
-> - Every **`[BRACKETED]`** phrase is a placeholder. Replace it with your own words.
->
-> **Setup steps**
-> 1. Click **Use this template → Create a new repository** (top of this page). Don't fork it.
-> 2. **Name your repo after your project**, not "Interview_AI_Project_Template" (for example, `cohort-connect` or `incident-log-summarizer`). Add a one-line description. If you already created it with the template name, go to **Settings → General → Repository name** and rename it.
-> 3. Make the repo **public** so interviewers can open it.
-> 4. Clone it, then read the **SWE Fellow** or **DA Fellow** section under [Repo Structure](#repo-structure) and set up your folders.
-> 5. Keep the [`ai/`](ai/) folder filled in **as you build**, not the night before. It is your interview prep.
->
-> **Before you share the link, check off every item** (then delete this whole box, checklist included):
-> - [ x] Repo renamed to your project's name, with a description
-> - [ x] Every grey box deleted and every `[BRACKETED]` placeholder replaced
-> - [ x] `LICENSE` has your name and the year
-> - [ x] Example files deleted or replaced: `data/raw/sample_data.csv`, `src/example.py`, `tests/test_example.py`, `ai/images/workflow-example.svg` (if you didn't use it)
-> - [ x] Every checklist in this repo, including this one, deleted
-> - [ x] Unused folders deleted, and only your track's heading kept under [Repo Structure](#repo-structure) (SWE or DA)
-> - [ x] `requirements.txt` lists only what your project uses
-> - [ x] No API keys, passwords or private data committed (keep them in `.env`, which is ignored)
-> - [ x] Tests pass: `pytest`
-> - [ x] You opened the repo link in a private browser window to check that someone else can see it
 
----
 
 ## Stakeholder & Business Problem
  
@@ -42,7 +14,7 @@
  
 **What I learned from users or stakeholders:** I spoke with several fellows about what actually makes cross-cohort connection hard. One fellow pointed out that conflicting schedules make it difficult to talk or collaborate during school hours, so any solution needs to work around existing schedules rather than add more required meeting time. A second fellow said a scheduled collaboration time (during or after school) plus the ability to form study groups would make cross-cohort work more convenient. A third fellow emphasized that most students are focused on finishing assignments and already have other life responsibilities, so the tool must be optional, low-friction, and respectful of limited free time. I also noted that many students want to ask for help but don’t know who feels comfortable with a given topic, and that people want ways to connect personally, not only on Marcy-related work. These conversations shaped the priorities: make everything optional, support both academic help and lighter personal connection, and design around real schedules instead of assuming extra free time.
  
----
+
  
 ## Methodology
  
@@ -156,6 +128,7 @@ Cohort-Connection-Application/
     ├── test_data_layer.py    # profiles and help board
     ├── test_group_boards.py  # The Spark Board
     └── test_study_groups.py  # Study Groups
+    └── test_accounts_and_answers.py # Accounts and Answers
 ```
  
 ---

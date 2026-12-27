@@ -19,7 +19,7 @@ The comparison isn't perfectly equal: each tool had a different chat history, an
  
 ## Problems I saw
  
-- The login code Grok gave me let an asker be suggested as their own helper and matched people by display name. Claude flagged both in review.
+- The login code Grok gave me let an asker be suggested as their own helper and matched people by display name. 
 - Grok's tests used `add_profile`, which its login code had replaced, so the tests would not run.
 - Claude misread a request and thought I wanted every board open to every fellow. I corrected it.
  
