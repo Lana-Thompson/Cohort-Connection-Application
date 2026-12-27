@@ -19,16 +19,16 @@
 > 5. Keep the [`ai/`](ai/) folder filled in **as you build**, not the night before. It is your interview prep.
 >
 > **Before you share the link, check off every item** (then delete this whole box, checklist included):
-> - [ ] Repo renamed to your project's name, with a description
-> - [ ] Every grey box deleted and every `[BRACKETED]` placeholder replaced
-> - [ ] `LICENSE` has your name and the year
-> - [ ] Example files deleted or replaced: `data/raw/sample_data.csv`, `src/example.py`, `tests/test_example.py`, `ai/images/workflow-example.svg` (if you didn't use it)
-> - [ ] Every checklist in this repo, including this one, deleted
-> - [ ] Unused folders deleted, and only your track's heading kept under [Repo Structure](#repo-structure) (SWE or DA)
-> - [ ] `requirements.txt` lists only what your project uses
-> - [ ] No API keys, passwords or private data committed (keep them in `.env`, which is ignored)
-> - [ ] Tests pass: `pytest`
-> - [ ] You opened the repo link in a private browser window to check that someone else can see it
+> - [ x] Repo renamed to your project's name, with a description
+> - [ x] Every grey box deleted and every `[BRACKETED]` placeholder replaced
+> - [ x] `LICENSE` has your name and the year
+> - [ x] Example files deleted or replaced: `data/raw/sample_data.csv`, `src/example.py`, `tests/test_example.py`, `ai/images/workflow-example.svg` (if you didn't use it)
+> - [ x] Every checklist in this repo, including this one, deleted
+> - [ x] Unused folders deleted, and only your track's heading kept under [Repo Structure](#repo-structure) (SWE or DA)
+> - [ x] `requirements.txt` lists only what your project uses
+> - [ x] No API keys, passwords or private data committed (keep them in `.env`, which is ignored)
+> - [ x] Tests pass: `pytest`
+> - [ x] You opened the repo link in a private browser window to check that someone else can see it
 
 ---
 

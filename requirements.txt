@@ -4,17 +4,8 @@
 # Testing (keep this)
 pytest
 
-# Data Analytics: uncomment what you use
-# pandas
-# matplotlib
-# jupyter
 
 # Software Engineering: uncomment what you use
-# fastapi
-# uvicorn
-# requests
 streamlit
 
-# AI APIs: uncomment if your code calls a model directly
-# anthropic
-# python-dotenv
+

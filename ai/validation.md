@@ -1,16 +1,5 @@
 # AI Validation
 
-> **DELETE THIS BOX:** How you proved the AI's work was right. Interviewers ask "What did the AI get wrong, and how did you catch it?" and "How do you know it works?" This page answers both.
->
-> There are two kinds of checks. You need **both**:
-> - **Deterministic tests:** code that runs the same way every time and gives a clear pass or fail (a `pytest` test, a data check). Anyone can rerun them with `pytest`. Use these for anything that could break again: functions, calculations, data cleaning, edge cases.
-> - **Inspection:** checks you did by reading or comparing by hand (reading every line of a function, comparing output to the raw file, trying the app as a user). Use these when a test is hard to write, and say exactly what you compared.
->
-> **AI can help write your tests, but you must understand each one.** For every test, you should be able to say what it checks, why that matters, and what would make it fail. A good habit: break the code on purpose and confirm the test fails.
->
-> **Ideas by track**
-> - **SWE:** normal input, empty input, bad input, duplicates, very large input, an API that's down, a missing file.
-> - **DA:** row counts before and after cleaning, no unexpected missing values, values in a valid range, no duplicate IDs, totals that match the source, one calculation checked by hand, a chart that matches the table behind it.
 
 ## What the AI got wrong
  
