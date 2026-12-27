@@ -504,3 +504,36 @@ def count_reactions(conn, post_id):
         (post_id,),
     )
     return dict(rows.fetchall())
+
+
+def _create_chat_table(conn):
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS chat_messages "
+        "(id INTEGER PRIMARY KEY, category TEXT, user_id INTEGER, message TEXT)"
+    )
+
+
+def add_message(conn, user_id, category, message):
+    """Send a chat message to a room the fellow belongs to."""
+    _create_chat_table(conn)
+    if category not in joined_categories(conn, user_id):
+        raise ValueError("Join this room first.")
+    if not message.strip():
+        return
+    with conn:
+        conn.execute(
+            "INSERT INTO chat_messages (category, user_id, message) VALUES (?, ?, ?)",
+            (category, user_id, message.strip()),
+        )
+
+
+def list_messages(conn, category, limit=50):
+    """The latest messages in a room, oldest first."""
+    _create_chat_table(conn)
+    rows = conn.execute(
+        "SELECT users.name, users.cohort, message FROM chat_messages "
+        "JOIN users ON users.id = chat_messages.user_id "
+        "WHERE category = ? ORDER BY chat_messages.id DESC LIMIT ?",
+        (category, limit),
+    ).fetchall()
+    return [{"name": r[0], "cohort": r[1], "message": r[2]} for r in reversed(rows)]

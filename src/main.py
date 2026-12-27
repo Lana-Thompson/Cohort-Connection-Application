@@ -3,6 +3,7 @@ Run with: streamlit run src/main.py
 """
 
 import streamlit as st
+from chat import show_chat
 
 from data_layer import (
     accept_and_solve,
@@ -104,6 +105,7 @@ ICONS = {
     "Home": "🏠",
     "The Lifeline": "🛟",
     "The Spark Board": "📌",
+    "The Huddle": "💬",
     "Study Groups": "📚",
     "Fellows List": "👥",
 }
@@ -111,6 +113,7 @@ CARDS = {
     "The Lifeline": "Stuck? Ask a question, or rescue someone else.",
     "The Spark Board": "Sticky notes, weekly prompts and good vibes.",
     "Study Groups": "Pick a time and place, and learn together.",
+    "The Huddle": "Chat with fellows who share your interests.",
 }
 
 
@@ -128,7 +131,8 @@ page = st.sidebar.radio(
 if page == "Home":
     st.subheader(f"Welcome back, {user['name']} 👋")
     st.write("Where do you want to go today?")
-    for column, (name, blurb) in zip(st.columns(3), CARDS.items()):
+    columns = st.columns(2) + st.columns(2)
+    for column, (name, blurb) in zip(columns, CARDS.items()):
         with column.container(border=True):
             st.markdown(f"## {ICONS[name]}")
             st.write(blurb)
@@ -223,5 +227,8 @@ elif page == "Study Groups":
 
 elif page == "The Spark Board":
     show_group_boards(conn, user)
+
+elif page == "The Huddle":
+    show_chat(conn, user)
 
 conn.close()
