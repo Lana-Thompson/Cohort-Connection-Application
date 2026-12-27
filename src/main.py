@@ -14,7 +14,9 @@ from data_layer import (
     login_user,
     register_user,
 )
+from group_boards import pick_interests, show_group_boards
 from study_groups import show_study_groups
+from style import show_banner
 
 COHORTS = ["SWE F26 Telos", "SWE F26 Allagi", "DA F26"]
 TOPICS = [
@@ -40,12 +42,13 @@ TOPICS = [
     "System Design",
 ]
 
+st.set_page_config(page_title="Cohort Connect", page_icon="🤝")
 conn = connect()
 
 if "user" not in st.session_state:
     st.session_state.user = None
 
-st.title("Cohort Connect")
+show_banner()
 
 
 def show_auth():
@@ -56,8 +59,7 @@ def show_auth():
             st.session_state.user = None
             st.rerun()
     else:
-        tab1, tab2 = st.sidebar.tabs(["Login", "Register"])
-        with tab1:
+        with st.sidebar.expander("🔑 Log in"):
             with st.form("login_form"):
                 u = st.text_input("Username")
                 p = st.text_input("Password", type="password")
@@ -68,7 +70,7 @@ def show_auth():
                         st.rerun()
                     except ValueError as e:
                         st.error(str(e))
-        with tab2:
+        with st.sidebar.expander("✨ Register"):
             with st.form("register_form", clear_on_submit=True):
                 u = st.text_input("Username")
                 p = st.text_input("Password", type="password")
@@ -77,10 +79,13 @@ def show_auth():
                     "Cohort", COHORTS, index=None, placeholder="Choose your cohort"
                 )
                 topics = st.multiselect("Topics you can help with", TOPICS)
-                interests = st.text_input("Interests outside Marcy (optional)")
+                st.write("Interests outside Marcy (optional)")
+                interests = pick_interests(key="register")
                 if st.form_submit_button("Create account"):
                     try:
-                        register_user(conn, u, p, name, cohort, topics, interests)
+                        register_user(
+                            conn, u, p, name, cohort, topics, ",".join(interests)
+                        )
                         st.success("Account created. You can now log in.")
                     except ValueError as e:
                         st.error(str(e))
@@ -95,26 +100,68 @@ if not st.session_state.user:
 # ---------- Logged-in experience ----------
 user = st.session_state.user
 
+ICONS = {
+    "Home": "🏠",
+    "The Lifeline": "🛟",
+    "The Spark Board": "📌",
+    "Study Groups": "📚",
+    "Fellows List": "👥",
+}
+CARDS = {
+    "The Lifeline": "Stuck? Ask a question, or rescue someone else.",
+    "The Spark Board": "Sticky notes, weekly prompts and good vibes.",
+    "Study Groups": "Pick a time and place, and learn together.",
+}
+
+
+def go_to(name):
+    st.session_state.page = name
+
+
 page = st.sidebar.radio(
     "Go to",
-    ["Fellows List", "Help Board", "Study Groups"],
-    index=0,
+    list(ICONS),
+    key="page",
+    format_func=lambda name: f"{ICONS[name]} {name}",
 )
 
-if page == "Fellows List":
-    st.header("All fellows")
-    profiles = list_profiles(conn)
-    if not profiles:
-        st.write("No profiles yet.")
-    for p in profiles:
-        st.text(f"{p['name']} ({p['cohort']})")
-        st.text("Can help with: " + ", ".join(p["topics"]))
-        if p["interests"]:
-            st.text("Interests: " + p["interests"])
-        st.divider()
+if page == "Home":
+    st.subheader(f"Welcome back, {user['name']} 👋")
+    st.write("Where do you want to go today?")
+    for column, (name, blurb) in zip(st.columns(3), CARDS.items()):
+        with column.container(border=True):
+            st.markdown(f"## {ICONS[name]}")
+            st.write(blurb)
+            st.button(
+                name,
+                key=f"home_{name}",
+                on_click=go_to,
+                args=(name,),
+                type="primary",
+                use_container_width=True,
+            )
 
-elif page == "Help Board":
-    st.header("Help Board")
+elif page == "Fellows List":
+    st.header("Meet the fellows")
+    profiles = list_profiles(conn)
+    for cohort in COHORTS:
+        members = [p for p in profiles if p["cohort"] == cohort]
+        st.subheader(f"{cohort} · {len(members)}")
+        if not members:
+            st.caption("No one here yet.")
+        for start in range(0, len(members), 2):  # two cards per row
+            for column, p in zip(st.columns(2), members[start : start + 2]):
+                with column.container(border=True):
+                    st.markdown("#### 👤")
+                    st.text(p["name"])
+                    st.caption("Can help with")
+                    st.text(", ".join(p["topics"]))
+                    if p["interests"]:
+                        st.caption("Into")
+                        st.text(p["interests"].replace(",", ", "))
+
+elif page == "The Lifeline":
+    st.header("🛟 The Lifeline")
 
     # Post a question (pre-filled with logged-in user)
     with st.form("question_form", clear_on_submit=True):
@@ -142,17 +189,17 @@ elif page == "Help Board":
     if not suggested_qs:
         st.write("None right now.")
     for q in suggested_qs:
-        st.write(f"**{q['asker_name']}** ({q['asker_cohort']}) — {q['topic']}")
-        st.write(q["question_text"])
-        response = st.text_area("Your response", key=f"resp_{q['id']}")
-        if st.button("Accept & solve", key=f"solve_{q['id']}"):
-            try:
-                accept_and_solve(conn, q["id"], user["name"], response)
-                st.success("Marked as solved.")
-                st.rerun()
-            except ValueError as error:
-                st.error(str(error))
-        st.divider()
+        with st.container(border=True):
+            st.write(f"**{q['asker_name']}** ({q['asker_cohort']}) — {q['topic']}")
+            st.write(q["question_text"])
+            response = st.text_area("Your response", key=f"resp_{q['id']}")
+            if st.button("Accept & solve", key=f"solve_{q['id']}"):
+                try:
+                    accept_and_solve(conn, q["id"], user["name"], response)
+                    st.success("Marked as solved.")
+                    st.rerun()
+                except ValueError as error:
+                    st.error(str(error))
 
     # All questions
     st.subheader("All questions")
@@ -160,18 +207,21 @@ elif page == "Help Board":
     if not all_qs:
         st.write("No questions yet.")
     for q in all_qs:
-        status_label = q["status"].upper()
-        st.write(
-            f"**[{status_label}]** {q['asker_name']} ({q['asker_cohort']}) — {q['topic']}"
-        )
-        st.write(q["question_text"])
-        if q["status"] == "solved":
-            st.write(f"*Solved by {q['accepted_by']}*: {q['response']}")
-        elif q["suggested_to"]:
-            st.caption(f"Suggested to: {', '.join(q['suggested_to'])}")
-        st.divider()
+        with st.container(border=True):
+            status_label = q["status"].upper()
+            st.write(
+                f"**[{status_label}]** {q['asker_name']} ({q['asker_cohort']}) — {q['topic']}"
+            )
+            st.write(q["question_text"])
+            if q["status"] == "solved":
+                st.write(f"*Solved by {q['accepted_by']}*: {q['response']}")
+            elif q["suggested_to"]:
+                st.caption(f"Suggested to: {', '.join(q['suggested_to'])}")
 
 elif page == "Study Groups":
     show_study_groups(conn, user, TOPICS)
+
+elif page == "The Spark Board":
+    show_group_boards(conn, user)
 
 conn.close()

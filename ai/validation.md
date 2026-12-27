@@ -26,10 +26,10 @@
 
 | Test (file::name) | Who wrote it | In my words: what it checks and why | Did it ever fail? |
 |---|---|---|---|
-| `tests/test_data_layer.py::test_saved_profile_can_be_read_back` | Me | This test checks that the add_profile() and list_profile() functions work correctly and that the information in each profile created is saved appropriately | Yes, the test was failing before I added the topics as a list of topics instead of two individual strings |
+| `tests/test_data_layer.py::test_saved_profile_can_be_read_back` | AI draft, I edited | This test checks that the add_profile() and list_profile() functions work correctly and that the information in each profile created is saved appropriately | Yes, the test was failing before I added the topics as a list of topics instead of two individual strings |
 | `tests/test_data_layer.py::test_missing_information_is_rejected` | Ai drafted, I edited | This test checks that if theres any missing information in the profile creation that the add profile function raises a value error and the profiles aren't added to the list of profiles. PRofile with missing information would raise errors in other parts of the program | The test was failing before I checked for the value error |
 | `tests/test_study_groups.py::test_bad_group_is_rejected` | Ai | This test checks that a study group with missing values or bad values raises a value error. This is important because having a faulty study group can cause errors in the code| The test was created correctly from the start and never failed. |
-| `tests/test_data_layer.py::test_finished_groups_are_hidden` | Ai drafted, I edited | This test checks that once a study group has passed, is hidden, which is important because we don't want fellows to be able to join study groups from the past.  | The test was created correctly from the start and never failed. |
+| `tests/test_study_groups.py::test_finished_groups_are_hidden` | Ai drafted, I edited | This test checks that once a study group has passed, is hidden, which is important because we don't want fellows to be able to join study groups from the past.  | The test was created correctly from the start and never failed. |
 
 **How to run them:** `pytest` from the repo root.
 
@@ -37,7 +37,7 @@
 
 | What I inspected | What I compared it to | What I found |
 |---|---|---|
-| [e.g., Every function the AI wrote] | [My spec] | [e.g., It added a feature I didn't ask for; I removed it] |
+| Every function the AI wrote | My one page spec and the prompts given to AI | Often times the ai would add an additional feature that i didn't include in the prompt so i would redirect it to fix its code without the additional feature|
 | [e.g., Summary totals] | [The raw CSV, filtered by hand in a spreadsheet] | [e.g., Matched for 3 sample days] |
 
 ## What I haven't verified yet

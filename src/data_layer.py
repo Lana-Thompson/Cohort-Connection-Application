@@ -282,3 +282,225 @@ def list_study_groups(conn, now=None):
             }
         )
     return groups
+
+
+INTEREST_CATEGORIES = {
+    "Creative Hobbies": [
+        "Painting",
+        "Drawing",
+        "Photography",
+        "Journaling",
+        "Scrapbooking",
+        "Sewing",
+        "Knitting",
+        "Crocheting",
+        "Pottery",
+        "DIY Projects",
+        "Jewelry Making",
+        "Candle Making",
+        "Makeup",
+        "Nail Art",
+        "Writing",
+    ],
+    "Music & Entertainment": [
+        "Listening to Music",
+        "Singing",
+        "Playing Instruments",
+        "Concerts",
+        "Music Production",
+        "Dancing",
+        "Watching Movies",
+        "Watching TV Shows",
+        "Anime",
+        "Reading",
+        "Podcasts",
+    ],
+    "Sports & Activities": [
+        "Basketball",
+        "Football",
+        "Soccer",
+        "Volleyball",
+        "Tennis",
+        "Swimming",
+        "Running",
+        "Yoga",
+        "Pilates",
+        "Gym",
+        "Hiking",
+        "Biking",
+        "Skating",
+        "Bowling",
+        "Golf",
+    ],
+    "Food & Lifestyle": [
+        "Cooking",
+        "Baking",
+        "Coffee Shops",
+        "Food Exploring",
+        "Traveling",
+        "Shopping",
+        "Thrifting",
+        "Fashion",
+        "Interior Decorating",
+        "Gardening",
+    ],
+    "Games & Social": [
+        "Video Games",
+        "Board Games",
+        "Card Games",
+        "Puzzles",
+        "Trivia",
+        "Game Nights",
+    ],
+    "Outdoors & Adventure": [
+        "Camping",
+        "Fishing",
+        "Beach Trips",
+        "Nature Walks",
+        "Kayaking",
+        "Rock Climbing",
+        "Road Trips",
+        "Stargazing",
+        "Picnics",
+    ],
+}
+
+
+def joined_categories(conn, user_id):
+    """Boards a fellow belongs to: any category they picked an interest in."""
+    saved = (
+        conn.execute("SELECT interests FROM users WHERE id = ?", (user_id,))
+        .fetchone()[0]
+        .split(",")
+    )
+    return [
+        c for c, options in INTEREST_CATEGORIES.items() if set(options) & set(saved)
+    ]
+
+
+def save_interests(conn, user_id, interests):
+    with conn:
+        conn.execute(
+            "UPDATE users SET interests = ? WHERE id = ?",
+            (",".join(interests), user_id),
+        )
+
+
+def _create_posts_table(conn):
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS board_posts "
+        "(id INTEGER PRIMARY KEY, category TEXT, user_id INTEGER, "
+        "message TEXT, posted_at TEXT)"
+    )
+
+
+def add_post(conn, user_id, category, message, now=None):
+    """Save a message on a category board."""
+    _create_posts_table(conn)
+    if category not in joined_categories(conn, user_id):
+        raise ValueError("Pick an interest in this category to join its board.")
+    message = message.strip()
+    if not message:
+        raise ValueError("Write something before posting.")
+    posted_at = (now or datetime.now()).isoformat()
+    with conn:
+        conn.execute(
+            "INSERT INTO board_posts (category, user_id, message, posted_at) "
+            "VALUES (?, ?, ?, ?)",
+            (category, user_id, message, posted_at),
+        )
+
+
+def list_posts(conn, category, limit=50):
+    """The newest posts on one board, newest first."""
+    _create_posts_table(conn)
+    rows = conn.execute(
+        "SELECT users.name, users.cohort, message, posted_at, board_posts.id "
+        "FROM board_posts "
+        "JOIN users ON users.id = board_posts.user_id "
+        "WHERE category = ? ORDER BY posted_at DESC LIMIT ?",
+        (category, limit),
+    )
+    return [
+        {
+            "name": r[0],
+            "cohort": r[1],
+            "message": r[2],
+            "posted_at": datetime.fromisoformat(r[3]),
+            "id": r[4],
+        }
+        for r in rows
+    ]
+
+
+REACTIONS = ["❤️", "😂", "🙋 Me too"]
+
+
+def _create_activity_tables(conn):
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS replies "
+        "(id INTEGER PRIMARY KEY, post_id INTEGER, user_id INTEGER, message TEXT)"
+    )
+    conn.execute(
+        "CREATE TABLE IF NOT EXISTS reactions "
+        "(post_id INTEGER, user_id INTEGER, emoji TEXT, "
+        "UNIQUE (post_id, user_id, emoji))"
+    )
+
+
+def _check_member(conn, user_id, post_id):
+    """Only members of a post's board may reply or react."""
+    _create_posts_table(conn)
+    _create_activity_tables(conn)
+    row = conn.execute(
+        "SELECT category FROM board_posts WHERE id = ?", (post_id,)
+    ).fetchone()
+    if not row or row[0] not in joined_categories(conn, user_id):
+        raise ValueError("Join this board first.")
+
+
+def add_reply(conn, user_id, post_id, message):
+    _check_member(conn, user_id, post_id)
+    message = message.strip()
+    if not message:
+        raise ValueError("Write something before replying.")
+    with conn:
+        conn.execute(
+            "INSERT INTO replies (post_id, user_id, message) VALUES (?, ?, ?)",
+            (post_id, user_id, message),
+        )
+
+
+def list_replies(conn, post_id):
+    """Replies to one post, oldest first."""
+    _create_activity_tables(conn)
+    rows = conn.execute(
+        "SELECT users.name, message FROM replies "
+        "JOIN users ON users.id = replies.user_id "
+        "WHERE post_id = ? ORDER BY replies.id",
+        (post_id,),
+    )
+    return [{"name": r[0], "message": r[1]} for r in rows]
+
+
+def toggle_reaction(conn, user_id, post_id, emoji):
+    """Add a reaction, or remove it if this fellow already gave it."""
+    _check_member(conn, user_id, post_id)
+    with conn:
+        removed = conn.execute(
+            "DELETE FROM reactions WHERE post_id = ? AND user_id = ? AND emoji = ?",
+            (post_id, user_id, emoji),
+        ).rowcount
+        if not removed:
+            conn.execute(
+                "INSERT INTO reactions VALUES (?, ?, ?)", (post_id, user_id, emoji)
+            )
+
+
+def count_reactions(conn, post_id):
+    _create_activity_tables(conn)
+    rows = conn.execute(
+        "SELECT emoji, COUNT(*) FROM reactions WHERE post_id = ? GROUP BY emoji",
+        (post_id,),
+    )
+    return dict(rows.fetchall())

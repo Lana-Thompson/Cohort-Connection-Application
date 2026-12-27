@@ -32,13 +32,16 @@ def show_study_groups(conn, user, topics):
     if not groups:
         st.write("No upcoming study groups yet.")
     for g in groups:
-        st.text(f"{g['topic']}: {g['starts_at']:%a %b %d, %I:%M %p}")
-        st.text(f"Where: {g['location']}")
-        st.text("Going: " + ", ".join(g["members"]))
-        if user["id"] in g["member_ids"]:
-            st.write("You're in this group.")
-        else:
-            st.button(
-                "Join", key=f"join_{g['id']}", on_click=join, args=(g["id"], user["id"])
-            )
-        st.divider()
+        with st.container(border=True):
+            st.text(f"{g['topic']}: {g['starts_at']:%a %b %d, %I:%M %p}")
+            st.text(f"Where: {g['location']}")
+            st.text("Going: " + ", ".join(g["members"]))
+            if user["id"] in g["member_ids"]:
+                st.write("You're in this group.")
+            else:
+                st.button(
+                    "Join",
+                    key=f"join_{g['id']}",
+                    on_click=join,
+                    args=(g["id"], user["id"]),
+                )
